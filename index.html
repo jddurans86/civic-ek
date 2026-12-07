@@ -8,6 +8,8 @@
 <meta name="apple-mobile-web-app-title" content="Civic EK">
 <link rel="apple-touch-icon" href="icon.png">
 <title>Civic EK</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
 :root{
   --bg:#0b0d10; --card:#161a20; --card2:#1e232b; --line:#2a3039;
@@ -71,6 +73,20 @@ th{color:var(--mut);font-weight:600;font-size:13px}
 .lv2 .det{color:var(--bad)} .lv1 .det{color:var(--warn)}
 .pill{display:inline-block;padding:4px 10px;border-radius:20px;font-size:14px;background:var(--card2);color:var(--mut)}
 .pill.ok{color:var(--ok)} .pill.bad{color:var(--bad)}
+main.drive{padding:0;overflow:hidden;display:flex}
+#t-drive.on{display:flex;flex:1;min-height:0}
+#map{flex:1.6 1 0;min-width:0;min-height:0;position:relative;background:#1a1d22}
+#mapMsg{position:absolute;top:50%;left:0;right:0;text-align:center;color:var(--mut);font-size:18px;z-index:500;padding:0 20px;margin-top:-12px}
+.dpanel{flex:1 1 0;display:flex;flex-direction:column;padding:14px;min-width:0;min-height:0}
+.dclock{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}
+.dspeed{font-size:110px;font-weight:700;line-height:1;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:-3px;margin-top:10px}
+.dtrip{text-align:center;color:var(--mut);font-size:17px;margin:6px 0 10px}
+.dbtns{display:grid;grid-template-columns:1fr 1fr;grid-gap:10px;margin-top:auto;padding-top:10px}
+.dbtns a{background:var(--card);border-radius:14px;color:var(--txt);text-decoration:none;text-align:center;padding:14px 6px;font-size:17px;font-weight:600}
+.dbtns a i{font-style:normal;font-size:26px;margin-right:6px;vertical-align:middle}
+#recenter{display:none}
+.leaflet-container{background:#1a1d22}
+@media (orientation:portrait){#t-drive.on{flex-direction:column} #map{flex:1.3 1 0} .dpanel{flex:1 1 0} .dspeed{font-size:80px;margin-top:0} .dbtns{grid-template-columns:repeat(4,1fr)} .dbtns a i{display:block;margin:0 0 4px}}
 #modal{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.7);z-index:9;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #modal.on{display:block}
 #modal .card{max-width:560px;margin:40px auto}
@@ -85,10 +101,10 @@ th{color:var(--mut);font-weight:600;font-size:13px}
   <div class="grid">
     <div class="card">
       <div class="row" style="justify-content:space-between;align-items:center">
-        <span id="gpsPill" class="pill">GPS apagado</span>
-        <button class="btn sm pri" id="gpsBtn">Activar GPS</button>
+        <span class="pill gpsPill">GPS apagado</span>
+        <button class="btn sm pri gpsBtn">Activar GPS</button>
       </div>
-      <div class="speed" id="speed">--</div>
+      <div class="speed speedVal">--</div>
       <div class="unit">km/h</div>
       <div class="stats">
         <div class="stat"><b id="tripKm">0.0</b><span>km viaje</span></div>
@@ -114,6 +130,28 @@ th{color:var(--mut);font-weight:600;font-size:13px}
     <a href="vlc-x-callback://"><i>🎬</i>VLC</a>
     <a href="maps://"><i>🗺️</i>Mapas</a>
     <a href="waze://"><i>🚗</i>Waze</a>
+  </div>
+</section>
+
+<!-- MANEJO -->
+<section class="tab" id="t-drive">
+  <div id="map"><div id="mapMsg">Activa el GPS para ver tu ubicación en el mapa</div></div>
+  <div class="dpanel">
+    <div class="row" style="justify-content:space-between;align-items:center">
+      <span class="pill gpsPill">GPS apagado</span>
+      <span class="dclock" id="dClock">--:--</span>
+    </div>
+    <div class="dspeed speedVal">--</div>
+    <div class="unit">km/h</div>
+    <div class="dtrip">Viaje: <b class="tripKmVal">0.0</b> km</div>
+    <button class="btn pri full gpsBtn">Activar GPS</button>
+    <button class="btn full" id="recenter">Centrar mapa</button>
+    <div class="dbtns">
+      <a href="music://"><i>🎵</i>Música</a>
+      <a href="spotify://"><i>🎧</i>Spotify</a>
+      <a href="waze://"><i>🚗</i>Waze</a>
+      <a href="maps://"><i>🗺️</i>Mapas</a>
+    </div>
   </div>
 </section>
 
@@ -186,13 +224,14 @@ th{color:var(--mut);font-weight:600;font-size:13px}
     <div class="kv"><span>Pantalla siempre encendida</span><span class="mut">Ajustes › Pantalla › Bloqueo automático › Nunca</span></div>
     <div class="kv"><span>Fijar esta app</span><span class="mut">Accesibilidad › Acceso guiado</span></div>
     <div class="kv"><span>Calor</span><span class="mut">No dejes el iPad en el auto al sol</span></div>
-    <div class="kv"><span>Versión</span><span class="mut">Civic EK 1.0</span></div>
+    <div class="kv"><span>Versión</span><span class="mut">Civic EK 1.1</span></div>
   </div>
 </section>
 
 </main>
 <nav>
   <button data-t="t-dash" class="on">Tablero</button>
+  <button data-t="t-drive">Manejo</button>
   <button data-t="t-fuel">Gasolina</button>
   <button data-t="t-maint">Mantenimiento</button>
   <button data-t="t-more">Más</button>
@@ -267,6 +306,8 @@ for (var i = 0; i < navBtns.length; i++) {
     for (var j = 0; j < navBtns.length; j++) navBtns[j].className = navBtns[j] === this ? 'on' : '';
     var tabs = document.querySelectorAll('.tab');
     for (var k = 0; k < tabs.length; k++) tabs[k].className = 'tab' + (tabs[k].id === t ? ' on' : '');
+    document.querySelector('main').className = t === 't-drive' ? 'drive' : '';
+    if (t === 't-drive') { initMap(); if (map) setTimeout(function(){ map.invalidateSize(); if (lastLL && follow) map.setView(lastLL, map.getZoom()); }, 50); }
     renderAll();
   });
 }
@@ -277,6 +318,7 @@ var MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','
 function tick(){
   var d = new Date();
   $('clock').textContent = pad(d.getHours()) + ':' + pad(d.getMinutes());
+  $('dClock').textContent = pad(d.getHours()) + ':' + pad(d.getMinutes());
   var dn = DIAS[d.getDay()];
   $('date').textContent = dn.charAt(0).toUpperCase() + dn.slice(1) + ', ' + d.getDate() + ' de ' + MESES[d.getMonth()];
 }
@@ -290,7 +332,36 @@ function hav(a, b){
   var x = Math.sin(dLat/2)*Math.sin(dLat/2) + Math.cos(a.latitude*toR)*Math.cos(b.latitude*toR)*Math.sin(dLon/2)*Math.sin(dLon/2);
   return 2*R*Math.atan2(Math.sqrt(x), Math.sqrt(1-x));
 }
-function setPill(txt, cls){ var p = $('gpsPill'); p.textContent = txt; p.className = 'pill' + (cls ? ' ' + cls : ''); }
+function each(sel, fn){ var l = document.querySelectorAll(sel); for (var i = 0; i < l.length; i++) fn(l[i]); }
+function setPill(txt, cls){ each('.gpsPill', function(p){ p.textContent = txt; p.className = 'pill gpsPill' + (cls ? ' ' + cls : ''); }); }
+function setSpeed(v){ each('.speedVal', function(e){ e.textContent = v; }); }
+
+/* ---------- mapa ---------- */
+var map = null, me = null, accC = null, follow = true, lastLL = null;
+function initMap(){
+  if (map) return;
+  if (typeof L === 'undefined') { $('mapMsg').textContent = 'No se pudo cargar el mapa. Revisa que el iPad tenga internet.'; return; }
+  map = L.map('map', {zoomControl:false}).setView([-12.0464, -77.0428], 13);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+    maxZoom:19, subdomains:'abcd', attribution:'&copy; OpenStreetMap &copy; CARTO'
+  }).addTo(map);
+  map.on('dragstart', function(){ follow = false; $('recenter').style.display = 'block'; });
+  if (lastLL) placeMe(lastLL, 30);
+}
+function placeMe(ll, acc){
+  if (!map) return;
+  if (!me) {
+    accC = L.circle(ll, {radius:acc, color:'#0a84ff', weight:1, fillOpacity:0.12}).addTo(map);
+    me = L.circleMarker(ll, {radius:10, color:'#fff', weight:3, fillColor:'#0a84ff', fillOpacity:1}).addTo(map);
+    map.setView(ll, 16);
+  } else { me.setLatLng(ll); accC.setLatLng(ll); accC.setRadius(acc); }
+  if (follow) map.panTo(ll);
+  $('mapMsg').style.display = 'none';
+}
+$('recenter').addEventListener('click', function(){
+  follow = true; this.style.display = 'none';
+  if (map && lastLL) map.setView(lastLL, 16);
+});
 function onPos(pos){
   var c = pos.coords, t = pos.timestamp || Date.now();
   var mps = (typeof c.speed === 'number' && c.speed >= 0) ? c.speed : null;
@@ -307,7 +378,9 @@ function onPos(pos){
   var kmh = mps === null ? 0 : mps * 3.6;
   if (kmh < 2) kmh = 0;
   if (kmh > state.trip.max && kmh < 250) { state.trip.max = kmh; save(); }
-  $('speed').textContent = Math.round(kmh);
+  setSpeed(Math.round(kmh));
+  lastLL = [c.latitude, c.longitude];
+  placeMe(lastLL, c.accuracy);
   setPill('GPS ±' + Math.round(c.accuracy) + ' m', c.accuracy <= 35 ? 'ok' : '');
   renderTrip();
 }
@@ -316,23 +389,26 @@ function onErr(e){
   else if (e.code === 2) setPill('Sin señal GPS', 'bad');
   else setPill('Buscando señal…', '');
 }
-$('gpsBtn').addEventListener('click', function(){
+function toggleGps(){
   if (!navigator.geolocation) { setPill('Este equipo no tiene GPS', 'bad'); return; }
   if (watchId !== null) {
     navigator.geolocation.clearWatch(watchId); watchId = null; last = null;
-    $('speed').textContent = '--'; setPill('GPS apagado', ''); this.textContent = 'Activar GPS';
+    setSpeed('--'); setPill('GPS apagado', '');
+    each('.gpsBtn', function(b){ b.textContent = 'Activar GPS'; });
     return;
   }
   setPill('Buscando señal…', '');
   watchId = navigator.geolocation.watchPosition(onPos, onErr, {enableHighAccuracy:true, maximumAge:0, timeout:20000});
-  this.textContent = 'Apagar GPS';
-});
+  each('.gpsBtn', function(b){ b.textContent = 'Apagar GPS'; });
+}
+each('.gpsBtn', function(b){ b.addEventListener('click', toggleGps); });
 $('tripReset').addEventListener('click', function(){
   if (!confirm('¿Reiniciar el contador del viaje?')) return;
   state.trip = {km:0, max:0, secs:0}; save(); renderTrip();
 });
 function renderTrip(){
   $('tripKm').textContent = nf(state.trip.km, 1);
+  each('.tripKmVal', function(e){ e.textContent = nf(state.trip.km, 1); });
   $('tripMax').textContent = Math.round(state.trip.max);
   var s = Math.round(state.trip.secs);
   $('tripTime').textContent = Math.floor(s/3600) + ':' + pad(Math.floor((s%3600)/60));
