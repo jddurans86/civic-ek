@@ -86,6 +86,7 @@ main.drive{padding:0;overflow:hidden;display:flex}
 .dbtns a i{font-style:normal;font-size:26px;margin-right:6px;vertical-align:middle}
 #recenter{display:none}
 .leaflet-container{background:#1a1d22}
+.leaflet-tile-pane{-webkit-filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9);filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9)}
 @media (orientation:portrait){#t-drive.on{flex-direction:column} #map{flex:1.3 1 0} .dpanel{flex:1 1 0} .dspeed{font-size:80px;margin-top:0} .dbtns{grid-template-columns:repeat(4,1fr)} .dbtns a i{display:block;margin:0 0 4px}}
 #modal{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.7);z-index:9;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #modal.on{display:block}
@@ -224,7 +225,7 @@ main.drive{padding:0;overflow:hidden;display:flex}
     <div class="kv"><span>Pantalla siempre encendida</span><span class="mut">Ajustes › Pantalla › Bloqueo automático › Nunca</span></div>
     <div class="kv"><span>Fijar esta app</span><span class="mut">Accesibilidad › Acceso guiado</span></div>
     <div class="kv"><span>Calor</span><span class="mut">No dejes el iPad en el auto al sol</span></div>
-    <div class="kv"><span>Versión</span><span class="mut">Civic EK 1.1</span></div>
+    <div class="kv"><span>Versión</span><span class="mut">Civic EK 1.2</span></div>
   </div>
 </section>
 
@@ -342,8 +343,8 @@ function initMap(){
   if (map) return;
   if (typeof L === 'undefined') { $('mapMsg').textContent = 'No se pudo cargar el mapa. Revisa que el iPad tenga internet.'; return; }
   map = L.map('map', {zoomControl:false}).setView([-12.0464, -77.0428], 13);
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-    maxZoom:19, subdomains:'abcd', attribution:'&copy; OpenStreetMap &copy; CARTO'
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom:19, attribution:'&copy; OpenStreetMap'
   }).addTo(map);
   map.on('dragstart', function(){ follow = false; $('recenter').style.display = 'block'; });
   if (lastLL) placeMe(lastLL, 30);

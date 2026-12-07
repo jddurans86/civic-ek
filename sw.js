@@ -1,6 +1,6 @@
 // Guarda la app en el iPad para que abra sin internet.
 // Si cambias index.html, sube el número de versión para que el iPad tome la nueva.
-var CACHE = 'civic-ek-v2';
+var CACHE = 'civic-ek-v3';
 var FILES = ['./', './index.html', './icon.png'];
 
 self.addEventListener('install', function (e) {
