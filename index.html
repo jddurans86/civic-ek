@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Civic EK">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Civic EK</title>
+<style>
+:root{
+  --bg:#0b0d10; --card:#161a20; --card2:#1e232b; --line:#2a3039;
+  --txt:#f2f4f7; --mut:#8b95a3; --acc:#ff3b30; --ok:#34c759; --warn:#ffcc00; --bad:#ff453a;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);
+  font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;-webkit-user-select:none;user-select:none}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);overflow:hidden}
+#app{display:flex;flex-direction:column;height:100%}
+main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px}
+.tab{display:none}
+.tab.on{display:block}
+nav{display:flex;background:#000;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border:0;color:var(--mut);font-size:17px;font-weight:600;padding:16px 4px;margin:0}
+nav button.on{color:var(--acc)}
+.card{background:var(--card);border-radius:18px;padding:18px;margin-bottom:14px}
+h2{margin:0 0 12px;font-size:20px}
+.mut{color:var(--mut)}
+.grid{display:grid;grid-template-columns:1fr 1fr;grid-gap:14px}
+.grid .card{margin-bottom:0}
+@media (orientation:portrait){.grid{grid-template-columns:1fr}}
+.speed{font-size:150px;font-weight:700;line-height:1;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:-4px}
+.unit{text-align:center;font-size:22px;color:var(--mut);margin-top:4px}
+.clock{font-size:96px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-2px}
+.date{font-size:20px;color:var(--mut);margin-top:6px}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;grid-gap:10px;margin-top:16px}
+.stat{background:var(--card2);border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-size:26px;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--mut)}
+.kv{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:18px}
+.kv:last-child{border-bottom:0}
+.btn{display:inline-block;background:var(--card2);color:var(--txt);border:0;border-radius:12px;font-size:18px;font-weight:600;padding:14px 18px;text-decoration:none;text-align:center;margin:4px 0}
+.btn.pri{background:var(--acc);color:#fff}
+.btn.sm{font-size:15px;padding:9px 12px}
+.btn.full{display:block;width:100%}
+.row{display:flex;flex-wrap:wrap;margin:-5px}
+.row > *{margin:5px}
+.short{display:grid;grid-template-columns:repeat(5,1fr);grid-gap:10px;margin-top:14px}
+.short a{background:var(--card);border-radius:16px;color:var(--txt);text-decoration:none;text-align:center;padding:18px 6px;font-size:17px;font-weight:600}
+.short a i{display:block;font-style:normal;font-size:34px;margin-bottom:6px}
+label{display:block;font-size:14px;color:var(--mut);margin:8px 0 4px}
+input,textarea{width:100%;background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:10px;font-size:18px;padding:12px;-webkit-appearance:none;-webkit-user-select:text;user-select:text}
+textarea{height:140px;font-size:13px;font-family:Menlo,monospace}
+.f3{display:grid;grid-template-columns:1fr 1fr 1fr;grid-gap:10px}
+.f2{display:grid;grid-template-columns:1fr 1fr;grid-gap:10px}
+.chk{display:flex;align-items:center;font-size:17px;color:var(--txt);margin:12px 0}
+.chk input{width:26px;height:26px;margin:0 10px 0 0;-webkit-appearance:checkbox}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th,td{padding:10px 6px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mut);font-weight:600;font-size:13px}
+.x{background:none;border:0;color:var(--bad);font-size:20px;padding:0 6px}
+.m-item{display:flex;align-items:center;background:var(--card2);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.m-item .dot{width:14px;height:14px;border-radius:7px;margin-right:12px;flex:none;background:var(--mut)}
+.m-item .body{flex:1;min-width:0}
+.m-item .name{font-size:18px;font-weight:600}
+.m-item .det{font-size:14px;color:var(--mut);margin-top:3px}
+.m-item .btn{margin-left:8px}
+.lv0 .dot{background:var(--ok)} .lv1 .dot{background:var(--warn)} .lv2 .dot{background:var(--bad)}
+.lv2 .det{color:var(--bad)} .lv1 .det{color:var(--warn)}
+.pill{display:inline-block;padding:4px 10px;border-radius:20px;font-size:14px;background:var(--card2);color:var(--mut)}
+.pill.ok{color:var(--ok)} .pill.bad{color:var(--bad)}
+#modal{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.7);z-index:9;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#modal.on{display:block}
+#modal .card{max-width:560px;margin:40px auto}
+</style>
+</head>
+<body>
+<div id="app">
+<main>
+
+<!-- TABLERO -->
+<section class="tab on" id="t-dash">
+  <div class="grid">
+    <div class="card">
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <span id="gpsPill" class="pill">GPS apagado</span>
+        <button class="btn sm pri" id="gpsBtn">Activar GPS</button>
+      </div>
+      <div class="speed" id="speed">--</div>
+      <div class="unit">km/h</div>
+      <div class="stats">
+        <div class="stat"><b id="tripKm">0.0</b><span>km viaje</span></div>
+        <div class="stat"><b id="tripMax">0</b><span>máx km/h</span></div>
+        <div class="stat"><b id="tripTime">0:00</b><span>en movimiento</span></div>
+      </div>
+      <button class="btn sm full" id="tripReset" style="margin-top:12px">Reiniciar viaje</button>
+    </div>
+    <div class="card">
+      <div class="clock" id="clock">--:--</div>
+      <div class="date" id="date"></div>
+      <div style="margin-top:18px">
+        <div class="kv"><span class="mut">Kilometraje</span><b id="dOdo">—</b></div>
+        <div class="kv"><span class="mut">Rendimiento promedio</span><b id="dKpg">—</b></div>
+        <div class="kv"><span class="mut">Gasto del mes</span><b id="dMonth">—</b></div>
+        <div class="kv"><span class="mut">Próximo mantenimiento</span><b id="dNext" style="text-align:right">—</b></div>
+      </div>
+    </div>
+  </div>
+  <div class="short">
+    <a href="music://"><i>🎵</i>Música</a>
+    <a href="spotify://"><i>🎧</i>Spotify</a>
+    <a href="vlc-x-callback://"><i>🎬</i>VLC</a>
+    <a href="maps://"><i>🗺️</i>Mapas</a>
+    <a href="waze://"><i>🚗</i>Waze</a>
+  </div>
+</section>
+
+<!-- GASOLINA -->
+<section class="tab" id="t-fuel">
+  <div class="card">
+    <h2>Registrar carga</h2>
+    <div class="f2">
+      <div><label>Fecha</label><input type="date" id="fDate"></div>
+      <div><label>Kilometraje (odómetro)</label><input type="number" inputmode="decimal" id="fKm" placeholder="ej. 215400"></div>
+    </div>
+    <div class="f2">
+      <div><label>Galones</label><input type="number" inputmode="decimal" id="fGal" placeholder="ej. 8.5"></div>
+      <div><label>Total pagado (S/)</label><input type="number" inputmode="decimal" id="fCost" placeholder="ej. 140"></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="fFull" checked>Tanque lleno (necesario para calcular rendimiento)</label>
+    <button class="btn pri full" id="fAdd">Guardar carga</button>
+  </div>
+  <div class="card">
+    <h2>Resumen</h2>
+    <div class="kv"><span class="mut">Rendimiento promedio (últimas 5)</span><b id="sKpg">—</b></div>
+    <div class="kv"><span class="mut">Costo por km</span><b id="sCpk">—</b></div>
+    <div class="kv"><span class="mut">Gasto este mes</span><b id="sMonth">—</b></div>
+    <div class="kv"><span class="mut">Precio último galón</span><b id="sPpg">—</b></div>
+  </div>
+  <div class="card">
+    <h2>Historial</h2>
+    <div style="overflow-x:auto"><table>
+      <thead><tr><th>Fecha</th><th>Km</th><th>Gal</th><th>S/</th><th>S/ gal</th><th>km/gal</th><th></th></tr></thead>
+      <tbody id="fList"></tbody>
+    </table></div>
+    <p class="mut" id="fEmpty">Todavía no hay cargas registradas.</p>
+  </div>
+</section>
+
+<!-- MANTENIMIENTO -->
+<section class="tab" id="t-maint">
+  <div class="card">
+    <h2>Kilometraje actual</h2>
+    <div class="row" style="align-items:center">
+      <input type="number" inputmode="decimal" id="odoIn" style="flex:1;width:auto">
+      <button class="btn pri" id="odoSave">Actualizar</button>
+    </div>
+    <p class="mut" style="margin:8px 0 0;font-size:14px">Se actualiza solo cuando registras una carga con un kilometraje mayor.</p>
+  </div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px">
+      <h2 style="margin:5px">Mantenimiento</h2>
+      <button class="btn sm" id="mNew">+ Agregar</button>
+    </div>
+    <div id="mList"></div>
+    <p class="mut" style="font-size:14px">Verde: al día · Amarillo: faltan menos de 500 km o 30 días · Rojo: vencido. Toca “Hecho” cuando lo realices y se registra con el kilometraje y la fecha de hoy.</p>
+  </div>
+</section>
+
+<!-- MAS -->
+<section class="tab" id="t-more">
+  <div class="card">
+    <h2>Respaldo</h2>
+    <p class="mut">Tus datos se guardan solo en este iPad. Copia este texto a Notas de vez en cuando para no perderlos.</p>
+    <button class="btn" id="bExport">Generar respaldo</button>
+    <textarea id="bText" placeholder="Aquí aparece el respaldo. Para restaurar, pega aquí un respaldo y toca Restaurar."></textarea>
+    <div class="row" style="margin-top:6px">
+      <button class="btn" id="bImport">Restaurar desde el texto</button>
+      <button class="btn" id="bWipe" style="color:var(--bad)">Borrar todo</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Consejos</h2>
+    <div class="kv"><span>Pantalla siempre encendida</span><span class="mut">Ajustes › Pantalla › Bloqueo automático › Nunca</span></div>
+    <div class="kv"><span>Fijar esta app</span><span class="mut">Accesibilidad › Acceso guiado</span></div>
+    <div class="kv"><span>Calor</span><span class="mut">No dejes el iPad en el auto al sol</span></div>
+    <div class="kv"><span>Versión</span><span class="mut">Civic EK 1.0</span></div>
+  </div>
+</section>
+
+</main>
+<nav>
+  <button data-t="t-dash" class="on">Tablero</button>
+  <button data-t="t-fuel">Gasolina</button>
+  <button data-t="t-maint">Mantenimiento</button>
+  <button data-t="t-more">Más</button>
+</nav>
+</div>
+
+<div id="modal"><div class="card">
+  <h2 id="mmTitle">Mantenimiento</h2>
+  <label>Nombre</label><input id="mmName">
+  <div class="f2">
+    <div><label>Cada (km) — 0 si no aplica</label><input type="number" inputmode="decimal" id="mmKm"></div>
+    <div><label>Cada (meses) — 0 si no aplica</label><input type="number" inputmode="decimal" id="mmMon"></div>
+  </div>
+  <div class="f2">
+    <div><label>Último hecho (km)</label><input type="number" inputmode="decimal" id="mmLastKm"></div>
+    <div><label>Último hecho (fecha)</label><input type="date" id="mmLastDate"></div>
+  </div>
+  <div class="row" style="margin-top:14px">
+    <button class="btn pri" id="mmSave">Guardar</button>
+    <button class="btn" id="mmCancel">Cancelar</button>
+    <button class="btn" id="mmDel" style="color:var(--bad)">Eliminar</button>
+  </div>
+</div></div>
+
+<script>
+(function(){
+'use strict';
+var KEY = 'civic-ek-v1';
+
+/* ---------- utilidades ---------- */
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function pad(n){ return (n < 10 ? '0' : '') + n; }
+function todayStr(){ var d = new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function parseDate(s){ var p = s.split('-'); return new Date(+p[0], +p[1]-1, +p[2]); }
+function fmtDate(d){ return pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear(); }
+function num(v){ if (v === null || v === undefined || v === '') return null;
+  var n = parseFloat(String(v).replace(',', '.')); return isNaN(n) ? null : n; }
+function nf(n, d){ return n.toLocaleString('es-PE', {minimumFractionDigits:d, maximumFractionDigits:d}); }
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function startToday(){ var d = new Date(); d.setHours(0,0,0,0); return d; }
+
+/* ---------- estado ---------- */
+function defaults(){
+  function it(name, km, mon){ return {id:uid(), name:name, everyKm:km, everyMonths:mon, lastKm:null, lastDate:null}; }
+  return [
+    it('Cambio de aceite y filtro', 5000, 6),
+    it('Filtro de aire', 15000, 12),
+    it('Bujías', 40000, 0),
+    it('Refrigerante', 40000, 24),
+    it('Líquido de frenos', 0, 24),
+    it('Faja de distribución', 90000, 0),
+    it('SOAT', 0, 12),
+    it('Revisión técnica', 0, 12)
+  ];
+}
+var state;
+try { state = JSON.parse(localStorage.getItem(KEY)); } catch(e) { state = null; }
+if (!state || typeof state !== 'object') state = {};
+if (!state.fuel) state.fuel = [];
+if (!state.maint) state.maint = defaults();
+if (typeof state.odo !== 'number') state.odo = 0;
+if (!state.trip) state.trip = {km:0, max:0, secs:0};
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {} }
+
+/* ---------- pestañas ---------- */
+var navBtns = document.querySelectorAll('nav button');
+for (var i = 0; i < navBtns.length; i++) {
+  navBtns[i].addEventListener('click', function(){
+    var t = this.getAttribute('data-t');
+    for (var j = 0; j < navBtns.length; j++) navBtns[j].className = navBtns[j] === this ? 'on' : '';
+    var tabs = document.querySelectorAll('.tab');
+    for (var k = 0; k < tabs.length; k++) tabs[k].className = 'tab' + (tabs[k].id === t ? ' on' : '');
+    renderAll();
+  });
+}
+
+/* ---------- reloj ---------- */
+var DIAS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+var MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','setiembre','octubre','noviembre','diciembre'];
+function tick(){
+  var d = new Date();
+  $('clock').textContent = pad(d.getHours()) + ':' + pad(d.getMinutes());
+  var dn = DIAS[d.getDay()];
+  $('date').textContent = dn.charAt(0).toUpperCase() + dn.slice(1) + ', ' + d.getDate() + ' de ' + MESES[d.getMonth()];
+}
+tick(); setInterval(tick, 1000);
+
+/* ---------- GPS ---------- */
+var watchId = null, last = null, lastMoveT = null;
+function hav(a, b){
+  var R = 6371000, toR = Math.PI/180;
+  var dLat = (b.latitude - a.latitude)*toR, dLon = (b.longitude - a.longitude)*toR;
+  var x = Math.sin(dLat/2)*Math.sin(dLat/2) + Math.cos(a.latitude*toR)*Math.cos(b.latitude*toR)*Math.sin(dLon/2)*Math.sin(dLon/2);
+  return 2*R*Math.atan2(Math.sqrt(x), Math.sqrt(1-x));
+}
+function setPill(txt, cls){ var p = $('gpsPill'); p.textContent = txt; p.className = 'pill' + (cls ? ' ' + cls : ''); }
+function onPos(pos){
+  var c = pos.coords, t = pos.timestamp || Date.now();
+  var mps = (typeof c.speed === 'number' && c.speed >= 0) ? c.speed : null;
+  if (last && c.accuracy <= 35) {
+    var dist = hav(last.coords, c), dt = (t - last.t) / 1000;
+    if (mps === null && dt > 0) mps = dist / dt;
+    if (dist >= 5 && dt > 0 && dist/dt < 70) {
+      state.trip.km += dist / 1000;
+      if (dist/dt > 1) state.trip.secs += dt;
+      save();
+    }
+  }
+  if (!last || c.accuracy <= 35) last = {coords: c, t: t};
+  var kmh = mps === null ? 0 : mps * 3.6;
+  if (kmh < 2) kmh = 0;
+  if (kmh > state.trip.max && kmh < 250) { state.trip.max = kmh; save(); }
+  $('speed').textContent = Math.round(kmh);
+  setPill('GPS ±' + Math.round(c.accuracy) + ' m', c.accuracy <= 35 ? 'ok' : '');
+  renderTrip();
+}
+function onErr(e){
+  if (e.code === 1) setPill('Permiso de ubicación denegado', 'bad');
+  else if (e.code === 2) setPill('Sin señal GPS', 'bad');
+  else setPill('Buscando señal…', '');
+}
+$('gpsBtn').addEventListener('click', function(){
+  if (!navigator.geolocation) { setPill('Este equipo no tiene GPS', 'bad'); return; }
+  if (watchId !== null) {
+    navigator.geolocation.clearWatch(watchId); watchId = null; last = null;
+    $('speed').textContent = '--'; setPill('GPS apagado', ''); this.textContent = 'Activar GPS';
+    return;
+  }
+  setPill('Buscando señal…', '');
+  watchId = navigator.geolocation.watchPosition(onPos, onErr, {enableHighAccuracy:true, maximumAge:0, timeout:20000});
+  this.textContent = 'Apagar GPS';
+});
+$('tripReset').addEventListener('click', function(){
+  if (!confirm('¿Reiniciar el contador del viaje?')) return;
+  state.trip = {km:0, max:0, secs:0}; save(); renderTrip();
+});
+function renderTrip(){
+  $('tripKm').textContent = nf(state.trip.km, 1);
+  $('tripMax').textContent = Math.round(state.trip.max);
+  var s = Math.round(state.trip.secs);
+  $('tripTime').textContent = Math.floor(s/3600) + ':' + pad(Math.floor((s%3600)/60));
+}
+
+/* ---------- gasolina ---------- */
+function sortedFuel(){ return state.fuel.slice().sort(function(a, b){ return a.km - b.km; }); }
+function fuelCalc(){
+  var f = sortedFuel(), out = {}, prevFull = -1;
+  for (var i = 0; i < f.length; i++) {
+    if (f[i].full) {
+      if (prevFull >= 0) {
+        var gal = 0;
+        for (var j = prevFull + 1; j <= i; j++) gal += f[j].gal;
+        var km = f[i].km - f[prevFull].km;
+        if (gal > 0 && km > 0) out[f[i].id] = {kpg: km/gal, km: km, cost: 0};
+        var cost = 0; for (var k = prevFull + 1; k <= i; k++) cost += f[k].cost || 0;
+        if (out[f[i].id]) out[f[i].id].cost = cost;
+      }
+      prevFull = i;
+    }
+  }
+  return out;
+}
+function fuelSummary(){
+  var calc = fuelCalc(), f = sortedFuel(), ks = [], km = 0, cost = 0;
+  for (var i = f.length - 1; i >= 0 && ks.length < 5; i--) {
+    var c = calc[f[i].id];
+    if (c) { ks.push(c); km += c.km; }
+  }
+  var gal = 0; for (var g = 0; g < ks.length; g++) { gal += ks[g].km / ks[g].kpg; cost += ks[g].cost; }
+  var now = new Date(), month = 0;
+  for (var m = 0; m < f.length; m++) {
+    var d = parseDate(f[m].date);
+    if (d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear()) month += f[m].cost || 0;
+  }
+  var lastF = f.length ? state.fuel.slice().sort(function(a,b){ return a.date < b.date ? -1 : a.date > b.date ? 1 : a.km - b.km; }).pop() : null;
+  return {
+    kpg: gal > 0 ? km / gal : null,
+    cpk: km > 0 && cost > 0 ? cost / km : null,
+    month: month,
+    ppg: lastF && lastF.gal > 0 && lastF.cost ? lastF.cost / lastF.gal : null
+  };
+}
+$('fDate').value = todayStr();
+$('fAdd').addEventListener('click', function(){
+  var date = $('fDate').value || todayStr(), km = num($('fKm').value), gal = num($('fGal').value), cost = num($('fCost').value);
+  if (km === null || km <= 0) { alert('Ingresa el kilometraje del odómetro.'); return; }
+  if (gal === null || gal <= 0) { alert('Ingresa los galones cargados.'); return; }
+  state.fuel.push({id:uid(), date:date, km:km, gal:gal, cost:cost || 0, full:$('fFull').checked});
+  if (km > state.odo) state.odo = km;
+  save();
+  $('fKm').value = ''; $('fGal').value = ''; $('fCost').value = ''; $('fDate').value = todayStr();
+  renderAll();
+});
+function renderFuel(){
+  var calc = fuelCalc(), f = sortedFuel().reverse(), html = '';
+  for (var i = 0; i < f.length; i++) {
+    var e = f[i], c = calc[e.id];
+    html += '<tr><td>' + fmtDate(parseDate(e.date)) + (e.full ? '' : ' <span class="mut">(parcial)</span>') + '</td>' +
+      '<td>' + nf(e.km, 0) + '</td><td>' + nf(e.gal, 2) + '</td><td>' + nf(e.cost || 0, 2) + '</td>' +
+      '<td>' + (e.gal > 0 && e.cost ? nf(e.cost / e.gal, 2) : '—') + '</td>' +
+      '<td>' + (c ? '<b>' + nf(c.kpg, 1) + '</b>' : '—') + '</td>' +
+      '<td><button class="x" data-del="' + esc(e.id) + '">✕</button></td></tr>';
+  }
+  $('fList').innerHTML = html;
+  $('fEmpty').style.display = f.length ? 'none' : 'block';
+  var s = fuelSummary();
+  $('sKpg').textContent = s.kpg ? nf(s.kpg, 1) + ' km/gal' : '—';
+  $('sCpk').textContent = s.cpk ? 'S/ ' + nf(s.cpk, 2) : '—';
+  $('sMonth').textContent = 'S/ ' + nf(s.month, 2);
+  $('sPpg').textContent = s.ppg ? 'S/ ' + nf(s.ppg, 2) : '—';
+}
+$('fList').addEventListener('click', function(ev){
+  var id = ev.target.getAttribute && ev.target.getAttribute('data-del');
+  if (!id || !confirm('¿Eliminar esta carga?')) return;
+  state.fuel = state.fuel.filter(function(e){ return e.id !== id; });
+  save(); renderAll();
+});
+
+/* ---------- mantenimiento ---------- */
+function mStatus(it){
+  var hasKm = it.everyKm > 0 && it.lastKm !== null;
+  var hasDate = it.everyMonths > 0 && it.lastDate;
+  if (!hasKm && !hasDate) return {lv:-1, txt:'Sin registro — toca Editar para poner cuándo se hizo', score:1e9};
+  var parts = [], lv = 0, score = 1e9;
+  if (hasKm) {
+    var rem = it.lastKm + it.everyKm - state.odo;
+    parts.push(rem >= 0 ? 'faltan ' + nf(rem, 0) + ' km' : 'pasado por ' + nf(-rem, 0) + ' km');
+    if (rem < 0) lv = 2; else if (rem <= 500) lv = Math.max(lv, 1);
+    score = Math.min(score, rem / 50);
+  }
+  if (hasDate) {
+    var due = parseDate(it.lastDate); due.setMonth(due.getMonth() + it.everyMonths);
+    var days = Math.ceil((due - startToday()) / 86400000);
+    parts.push(days >= 0 ? 'vence ' + fmtDate(due) + ' (' + days + ' días)' : 'venció el ' + fmtDate(due));
+    if (days < 0) lv = 2; else if (days <= 30) lv = Math.max(lv, 1);
+    score = Math.min(score, days);
+  }
+  return {lv:lv, txt:parts.join(' · '), score:score};
+}
+function every(it){
+  var p = [];
+  if (it.everyKm > 0) p.push('cada ' + nf(it.everyKm, 0) + ' km');
+  if (it.everyMonths > 0) p.push('cada ' + it.everyMonths + (it.everyMonths === 1 ? ' mes' : ' meses'));
+  return p.join(' o ');
+}
+function renderMaint(){
+  $('odoIn').value = state.odo || '';
+  var html = '';
+  for (var i = 0; i < state.maint.length; i++) {
+    var it = state.maint[i], s = mStatus(it);
+    html += '<div class="m-item lv' + s.lv + '"><div class="dot"></div><div class="body">' +
+      '<div class="name">' + esc(it.name) + '</div>' +
+      '<div class="det">' + esc(s.txt) + '</div>' +
+      '<div class="det" style="color:var(--mut)">' + esc(every(it)) + '</div></div>' +
+      '<button class="btn sm" data-done="' + esc(it.id) + '">Hecho</button>' +
+      '<button class="btn sm" data-edit="' + esc(it.id) + '">Editar</button></div>';
+  }
+  $('mList').innerHTML = html;
+}
+$('odoSave').addEventListener('click', function(){
+  var v = num($('odoIn').value);
+  if (v === null || v < 0) { alert('Ingresa un kilometraje válido.'); return; }
+  state.odo = v; save(); renderAll();
+});
+function findM(id){ for (var i = 0; i < state.maint.length; i++) if (state.maint[i].id === id) return state.maint[i]; return null; }
+var editing = null;
+function openModal(it){
+  editing = it;
+  $('mmTitle').textContent = it ? 'Editar' : 'Nuevo mantenimiento';
+  $('mmName').value = it ? it.name : '';
+  $('mmKm').value = it ? it.everyKm : '';
+  $('mmMon').value = it ? it.everyMonths : '';
+  $('mmLastKm').value = it && it.lastKm !== null ? it.lastKm : '';
+  $('mmLastDate').value = it && it.lastDate ? it.lastDate : '';
+  $('mmDel').style.display = it ? 'inline-block' : 'none';
+  $('modal').className = 'on';
+}
+function closeModal(){ $('modal').className = ''; editing = null; }
+$('mList').addEventListener('click', function(ev){
+  var t = ev.target, id;
+  if ((id = t.getAttribute('data-edit'))) { openModal(findM(id)); return; }
+  if ((id = t.getAttribute('data-done'))) {
+    var it = findM(id);
+    if (!state.odo && it.everyKm > 0) { alert('Primero pon tu kilometraje actual arriba.'); return; }
+    if (!confirm('¿Marcar "' + it.name + '" como hecho hoy' + (state.odo ? ' a los ' + nf(state.odo, 0) + ' km' : '') + '?')) return;
+    it.lastKm = state.odo || null; it.lastDate = todayStr(); save(); renderAll();
+  }
+});
+$('mNew').addEventListener('click', function(){ openModal(null); });
+$('mmCancel').addEventListener('click', closeModal);
+$('mmDel').addEventListener('click', function(){
+  if (!editing || !confirm('¿Eliminar "' + editing.name + '"?')) return;
+  var id = editing.id;
+  state.maint = state.maint.filter(function(m){ return m.id !== id; });
+  save(); closeModal(); renderAll();
+});
+$('mmSave').addEventListener('click', function(){
+  var name = $('mmName').value.trim();
+  if (!name) { alert('Ponle un nombre.'); return; }
+  var it = editing || {id:uid()};
+  it.name = name;
+  it.everyKm = num($('mmKm').value) || 0;
+  it.everyMonths = Math.round(num($('mmMon').value) || 0);
+  it.lastKm = num($('mmLastKm').value);
+  it.lastDate = $('mmLastDate').value || null;
+  if (!editing) state.maint.push(it);
+  save(); closeModal(); renderAll();
+});
+
+/* ---------- tablero ---------- */
+function renderDash(){
+  var s = fuelSummary();
+  $('dOdo').textContent = state.odo ? nf(state.odo, 0) + ' km' : '—';
+  $('dKpg').textContent = s.kpg ? nf(s.kpg, 1) + ' km/gal' : '—';
+  $('dMonth').textContent = 'S/ ' + nf(s.month, 2);
+  var best = null, bs = null;
+  for (var i = 0; i < state.maint.length; i++) {
+    var st = mStatus(state.maint[i]);
+    if (st.lv >= 0 && (bs === null || st.score < bs.score)) { best = state.maint[i]; bs = st; }
+  }
+  var el = $('dNext');
+  if (best) {
+    el.textContent = best.name;
+    el.style.color = bs.lv === 2 ? 'var(--bad)' : bs.lv === 1 ? 'var(--warn)' : 'var(--txt)';
+  } else { el.textContent = '—'; el.style.color = ''; }
+}
+
+/* ---------- respaldo ---------- */
+$('bExport').addEventListener('click', function(){
+  var t = $('bText'); t.value = JSON.stringify(state); t.focus(); t.select();
+  try { t.setSelectionRange(0, t.value.length); } catch(e) {}
+});
+$('bImport').addEventListener('click', function(){
+  var d;
+  try { d = JSON.parse($('bText').value); } catch(e) { alert('El texto no es un respaldo válido.'); return; }
+  if (!d || !d.fuel || !d.maint) { alert('El texto no es un respaldo válido.'); return; }
+  if (!confirm('Esto reemplaza los datos actuales. ¿Continuar?')) return;
+  state = d; if (!state.trip) state.trip = {km:0, max:0, secs:0};
+  save(); renderAll(); renderTrip(); alert('Datos restaurados.');
+});
+$('bWipe').addEventListener('click', function(){
+  if (!confirm('¿Borrar TODOS los datos? No se puede deshacer.')) return;
+  state = {fuel:[], maint:defaults(), odo:0, trip:{km:0, max:0, secs:0}};
+  save(); renderAll(); renderTrip();
+});
+
+/* ---------- inicio ---------- */
+function renderAll(){ renderDash(); renderFuel(); renderMaint(); }
+renderAll(); renderTrip();
+
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.register('sw.js').catch(function(){});
+}
+})();
+</script>
+</body>
+</html>
